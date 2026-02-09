@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Tailwind v4 CSS-first theming. No tailwind.config.js. */
+@theme {
+  /* Color system (OKLCH keeps charts and UI consistent). */
+  --color-surface: oklch(0.985 0.01 95);
+  --color-surface-2: oklch(0.965 0.02 92);
+  --color-text: oklch(0.2 0.02 75);
+  --color-muted: oklch(0.52 0.03 75);
+  --color-border: oklch(0.86 0.02 90);
+  --color-accent: oklch(0.62 0.14 190);
+  --color-accent-2: oklch(0.72 0.14 70);
+  --color-danger: oklch(0.62 0.22 25);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.25rem;
+}
+
+@layer base {
+  :root {
+    color: var(--color-text);
+    background:
+      radial-gradient(1200px 800px at 20% -10%, color-mix(in oklch, var(--color-accent) 12%, white), transparent 70%),
+      radial-gradient(1000px 700px at 110% 10%, color-mix(in oklch, var(--color-accent-2) 12%, white), transparent 65%),
+      linear-gradient(180deg, var(--color-surface), var(--color-surface-2));
+  }
+
+  body {
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+
+  * {
+    border-color: var(--color-border);
+  }
+}
+
