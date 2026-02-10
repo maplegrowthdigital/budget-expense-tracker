@@ -10,7 +10,7 @@ export function Button({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-sm font-semibold transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60'
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-sm)] border px-3 py-2 text-sm font-semibold transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60'
   const sizes: Record<Size, string> = {
     sm: 'px-2.5 py-1.5 text-xs',
     md: 'px-3 py-2 text-sm',

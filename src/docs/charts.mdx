@@ -1,0 +1,68 @@
+# Chart.js in This Project
+
+Charts are **presentation**. They should not own business logic.
+
+In this app:
+
+- Domain selectors produce “chart-ready” data.
+- Chart components accept normalized inputs and render visuals.
+
+## Why Keep Charts Presentation-only?
+
+If charts calculate totals internally, you risk:
+
+- inconsistent numbers vs summary cards
+- duplicated logic in multiple places
+
+Instead, we do:
+
+1. compute totals in selectors
+2. pass `items`/`series` into chart components
+
+## Chart Components
+
+Doughnut: spend by category
+
+<CodeFile path="src/components/charts/SpendByCategoryChart.tsx" />
+
+Line: spend over time
+
+<CodeFile path="src/components/charts/SpendOverTimeChart.tsx" />
+
+Shared config:
+
+<CodeFile path="src/components/charts/chartConfig.ts" />
+
+## Where Data Comes From
+
+The main page uses selectors:
+
+<CodeFile path="src/domain/selectors.ts" />
+
+And wires them into chart components:
+
+<CodeFile path="src/app/App.tsx" />
+
+## How to Add a New Chart
+
+Example: “Cumulative spend this month”
+
+Steps:
+
+1. Add a selector:
+   - compute cumulative daily sum from expenses
+2. Add a chart component:
+   - a new line chart that receives `{ dateISO, valueCents }[]`
+3. Render it on the page
+
+Testing:
+
+- verify data is correct by console logging selector output
+- check chart updates when month changes
+
+<Callout type="tip">
+  If charts get slow with lots of data, use <code>useMemo</code> for datasets/options and avoid re-creating objects on every render.
+</Callout>
+
+Next: **CSV Export / JSON Backup**.
+

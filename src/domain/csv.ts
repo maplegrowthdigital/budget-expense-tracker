@@ -1,4 +1,4 @@
-import type { AppDataV1, Expense } from '../data/storage/types'
+import type { AppData, Expense } from '../data/storage/types'
 import { centsToDecimalString } from './money'
 
 function escapeCsvCell(value: string): string {
@@ -12,7 +12,7 @@ export function rowsToCsv(rows: string[][]): string {
   return rows.map((r) => r.map(escapeCsvCell).join(',')).join('\n') + '\n'
 }
 
-export function expensesToCsv(expenses: Expense[], data: AppDataV1): string {
+export function expensesToCsv(expenses: Expense[], data: AppData): string {
   const catNameById = new Map(data.categories.map((c) => [c.id, c.name]))
   const rows: string[][] = [['date', 'category', 'amount', 'note']]
   const sorted = [...expenses].sort((a, b) => a.dateISO.localeCompare(b.dateISO))
@@ -28,4 +28,3 @@ export function expensesToCsv(expenses: Expense[], data: AppDataV1): string {
 
   return rowsToCsv(rows)
 }
-

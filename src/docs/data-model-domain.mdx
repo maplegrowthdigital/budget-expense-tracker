@@ -1,0 +1,111 @@
+# Data Model & Domain Logic
+
+This app stores data in a **versioned schema**. Domain logic is written as **pure functions** so it can be tested easily.
+
+## Data Model (Types)
+
+All core types live here:
+
+<CodeFile path="src/data/storage/types.ts" />
+
+Key models:
+
+- `Expense`
+- `Category`
+- `MonthlyBudget`
+- `RecurringExpense`
+- `AppData` (current schema)
+
+## Expense Model (Why Store Cents?)
+
+An expense stores:
+
+- `amountCents` (integer)
+- `dateISO` (YYYY-MM-DD string)
+- `categoryId`
+- `note` (optional)
+
+Why cents?
+
+- floating point math is tricky (`0.1 + 0.2 !== 0.3`)
+- cents are exact integers for currency arithmetic
+
+Money helpers:
+
+<CodeFile path="src/domain/money.ts">
+Important functions:
+
+- <code>toCents("12.34") → 1234</code>
+- <code>formatMoney(1234, "CAD") → "$12.34"</code>
+</CodeFile>
+
+## Dates (ISO Strings)
+
+We store dates as simple strings like `2026-02-10`.
+
+Why?
+
+- easy to filter by month (`YYYY-MM`)
+- no timezone surprises if we treat them consistently
+
+See date helpers:
+
+<CodeFile path="src/domain/date.ts" />
+
+## Budgets
+
+Budgets are stored per month (YYYY-MM).
+
+The MVP supports:
+
+- overall monthly limit (`overallLimitCents`)
+- optional per-category limits (stored, not fully enforced in UI yet)
+
+Budget UI:
+
+<CodeFile path="src/components/budgets/BudgetForm.tsx" />
+<CodeFile path="src/components/budgets/BudgetSummary.tsx" />
+
+## Derived Data (Selectors)
+
+Selectors answer business questions from raw data.
+
+Examples:
+
+- total spent in a month
+- spend grouped by category
+- daily series for charts
+
+<CodeFile path="src/domain/selectors.ts" />
+
+<Callout type="tip">
+  A good rule: if you need a computed value in more than one place, make a selector.
+</Callout>
+
+## Recurring Expenses (Domain Rules)
+
+Recurring rules are stored separately as `recurringExpenses[]`.
+
+Then, when the UI is viewing a month, we generate occurrences for that month and create missing expenses (deduped).
+
+Domain recurrence:
+
+<CodeFile path="src/domain/recurrence.ts">
+This file computes “which dates should occur for this month”.
+</CodeFile>
+
+UI wiring:
+
+<CodeFile path="src/app/App.tsx">
+Search for “Auto-generate recurring instances”.
+</CodeFile>
+
+## CSV Export
+
+CSV export lives in the domain layer:
+
+<CodeFile path="src/domain/csv.ts">
+Export format: date, category, amount, note
+</CodeFile>
+
+Next: **Persistence: IndexedDB (Deep Dive)**.

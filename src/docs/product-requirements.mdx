@@ -1,0 +1,52 @@
+# Product Requirements (MVP)
+
+## User Stories
+
+As a user, I want to:
+
+- Add an expense quickly so I can track spending
+- Filter expenses by month and category so I can focus
+- Set a monthly budget so I can see “remaining”
+- See charts so I can understand where money goes
+- Export CSV and JSON backups so I can trust the app
+
+## Non-goals (For MVP)
+
+- No accounts
+- No syncing across devices
+- No server-side storage
+- No bank integrations
+
+<Callout type="info">
+  These constraints shape the architecture: local storage, migrations, and export/import are first-class features.
+</Callout>
+
+## Privacy Promises (Trust Messaging)
+
+The app should clearly communicate:
+
+- Data is stored locally in your browser (IndexedDB)
+- No server storage
+- Backups are the user’s responsibility
+
+Where you can see this in the UI:
+
+<CodeFile path="src/components/layout/TopBar.tsx" />
+
+## MVP Feature Checklist (What Must Work)
+
+| Feature | Status in code |
+|---|---|
+| Expense CRUD | `ExpenseForm`, list/table, reducer actions |
+| Month filter | Month picker in `TopBar` |
+| Budgets | `BudgetForm`, `BudgetSummary` |
+| Charts | Chart.js wrapper components |
+| Export CSV | `src/domain/csv.ts` |
+| Export/import JSON | `src/data/storage/serialize.ts` + modal UI |
+| Recurring expenses | `src/domain/recurrence.ts` + recurring UI |
+
+<Callout type="tip">
+  If you want to add a feature, start in the Cookbook. It tells you exactly which files to edit and how to test.
+</Callout>
+
+Next: **Architecture Overview (Bird’s Eye)**.

@@ -36,13 +36,13 @@ export function Modal({
       <div className="relative w-full max-w-2xl rounded-[var(--radius-lg)] border bg-[color:color-mix(in_oklch,var(--color-surface)_75%,white)] p-4 shadow-2xl">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <div className="text-lg font-bold">{title}</div>
+            <h2 className="text-lg font-semibold">{title}</h2>
             <div className="text-xs text-[color:var(--color-muted)]">Stored locally in your browser.</div>
           </div>
           <button
             ref={closeBtnRef}
             onClick={onClose}
-            className="rounded-[var(--radius-md)] border bg-[color:color-mix(in_oklch,var(--color-surface)_70%,white)] px-2 py-1 text-sm hover:bg-[color:color-mix(in_oklch,var(--color-surface)_60%,white)]"
+            className="cursor-pointer rounded-[var(--radius-sm)] border bg-[color:color-mix(in_oklch,var(--color-surface)_70%,white)] px-2 py-1 text-sm hover:bg-[color:color-mix(in_oklch,var(--color-surface)_60%,white)]"
           >
             Close
           </button>

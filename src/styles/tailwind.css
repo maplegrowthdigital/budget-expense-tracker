@@ -27,12 +27,14 @@
   }
 
   body {
-    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans",
+      "Liberation Sans", sans-serif;
   }
 
   h1,
   h2,
   h3 {
+    font-family: "Fraunces", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
     letter-spacing: -0.02em;
   }
 
@@ -41,3 +43,54 @@
   }
 }
 
+@layer components {
+  /* MDX content styling for /docs */
+  .docs-content h1 {
+    @apply text-2xl font-semibold;
+  }
+  .docs-content h2 {
+    @apply mt-8 text-xl font-semibold;
+  }
+  .docs-content h3 {
+    @apply mt-6 text-lg font-semibold;
+  }
+  .docs-content p {
+    @apply mt-3 text-sm leading-6 text-[color:var(--color-text)];
+  }
+  .docs-content ul {
+    @apply mt-3 list-disc pl-6 text-sm;
+  }
+  .docs-content ol {
+    @apply mt-3 list-decimal pl-6 text-sm;
+  }
+  .docs-content li {
+    @apply mt-1;
+  }
+  .docs-content a {
+    @apply underline decoration-[color:color-mix(in_oklch,var(--color-accent)_45%,transparent)] underline-offset-2;
+  }
+  .docs-content code {
+    @apply rounded-[var(--radius-sm)] border bg-white/60 px-1 py-0.5 font-mono text-[0.8em];
+  }
+  .docs-content pre code {
+    @apply border-0 bg-transparent p-0 text-[0.85em];
+  }
+  .docs-content pre {
+    @apply mt-3 overflow-auto rounded-[var(--radius-sm)] border bg-white/55 p-3;
+  }
+  .docs-content table {
+    @apply mt-4 w-full overflow-hidden rounded-[var(--radius-sm)] border bg-white/40 text-sm;
+  }
+  .docs-content th {
+    @apply border-b bg-white/50 px-3 py-2 text-left text-xs font-semibold text-[color:var(--color-muted)];
+  }
+  .docs-content td {
+    @apply border-b px-3 py-2 align-top;
+  }
+  .docs-content blockquote {
+    @apply mt-4 rounded-[var(--radius-sm)] border-l-4 border-[color:color-mix(in_oklch,var(--color-accent)_45%,var(--color-border))] bg-white/40 p-3 text-sm;
+  }
+  .docs-content hr {
+    @apply my-8 border-t;
+  }
+}

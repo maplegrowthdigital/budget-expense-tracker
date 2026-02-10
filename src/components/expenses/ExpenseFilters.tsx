@@ -18,8 +18,7 @@ export function ExpenseFilters({
       <div className="sm:col-span-1">
         <Select
           value={categoryId}
-          onChange={(e) => {
-            const v = e.target.value
+          onValueChange={(v) => {
             onChange({ categoryId: v === 'all' ? 'all' : v })
           }}
         >

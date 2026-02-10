@@ -1,0 +1,75 @@
+# CSV Export / JSON Backup
+
+Data portability is a trust feature:
+
+- You can export your data anytime.
+- You can restore after clearing browser data.
+- You can keep personal backups without accounts.
+
+## CSV Export (Expenses)
+
+CSV export is for interoperability (spreadsheets, accounting tools).
+
+The export format is:
+
+| Column | Meaning |
+|---|---|
+| `date` | `YYYY-MM-DD` |
+| `category` | category name |
+| `amount` | decimal string (e.g. `12.34`) |
+| `note` | optional |
+
+Implementation:
+
+<CodeFile path="src/domain/csv.ts" />
+
+UI wiring:
+
+<CodeFile path="src/app/App.tsx">
+Search for “Export CSV”.
+</CodeFile>
+
+## JSON Backup (Full Data)
+
+JSON backup exports the entire app state:
+
+- categories
+- expenses
+- budgets
+- recurring rules
+- preferences
+- version
+
+This is the most important “safety net”.
+
+Parsing + migrations:
+
+<CodeFile path="src/data/storage/serialize.ts" />
+<CodeFile path="src/data/migrations/index.ts" />
+
+## Import / Restore Behavior
+
+Import intentionally replaces current state (after confirmation).
+
+Why replace?
+
+- merging can create duplicates
+- replacement is simpler and safer for MVP
+
+If you later want merge import:
+
+- you need deduplication rules
+- you need conflict handling
+
+<Callout type="warning">
+  Always validate imported JSON and migrate it to the latest schema before applying it.
+</Callout>
+
+## Edge Cases and Validation
+
+- Invalid JSON: show error toast
+- Old version: migrate to latest
+- Missing fields: fallback to seed defaults (best-effort)
+
+Next: **UX Patterns & Components**.
+

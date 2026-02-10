@@ -1,0 +1,93 @@
+# Tailwind CSS v4 (CSS-first) in This Project
+
+This project uses Tailwind v4 with a **CSS-first** configuration:
+
+- tokens live in CSS using `@theme`
+- there is **no** `tailwind.config.js`
+
+## Tailwind Utilities (What + Why)
+
+Tailwind is a utility-first CSS framework.
+
+Instead of writing:
+
+```css
+.card { padding: 16px; border-radius: 12px; }
+```
+
+You write:
+
+```tsx
+<div className="p-4 rounded-[var(--radius-sm)] border">...</div>
+```
+
+Why this works well for product engineering:
+
+- styles are close to the component
+- fewer naming debates
+- consistent spacing and typography
+
+## Where Tokens Live (@theme)
+
+Tokens are defined here:
+
+<CodeFile path="src/styles/tailwind.css" />
+
+Examples:
+
+- `--color-surface`, `--color-text`, `--color-accent`
+- `--radius-sm`, `--radius-md`, `--radius-lg`
+
+## How We Use Tokens
+
+We often use:
+
+- `rounded-[var(--radius-sm)]`
+- `bg-[color:color-mix(in_oklch,var(--color-surface)_80%,white)]`
+
+This gives us a consistent look without a config file.
+
+## Patterns Used in This Codebase
+
+### Reusable UI primitives
+
+We created small reusable components like:
+
+- Button
+- Input
+- Custom Select
+- Modal
+- Card
+
+See:
+
+<CodeFile path="src/components/ui/Button.tsx" />
+<CodeFile path="src/components/ui/Input.tsx" />
+<CodeFile path="src/components/ui/Select.tsx" />
+<CodeFile path="src/components/ui/Modal.tsx" />
+<CodeFile path="src/components/ui/Card.tsx" />
+
+### Layout primitives
+
+See:
+
+<CodeFile path="src/components/layout/TopBar.tsx" />
+<CodeFile path="src/components/layout/BottomBar.tsx" />
+<CodeFile path="src/components/layout/PageContainer.tsx" />
+
+## Styling Docs Content
+
+Docs are rendered from MDX and styled using a `.docs-content` class.
+
+See:
+
+<CodeFile path="src/styles/tailwind.css">
+Search for <code>.docs-content</code> styles.
+</CodeFile>
+
+<Callout type="tip">
+  If you want to tweak docs typography (headings, code blocks, tables), this is the right place.
+</Callout>
+
+Next: **Chart.js in This Project**.
+

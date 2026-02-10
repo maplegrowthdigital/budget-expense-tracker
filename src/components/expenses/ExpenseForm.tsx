@@ -79,7 +79,7 @@ export function ExpenseForm({
           <Select
             id="category"
             value={draft.categoryId}
-            onChange={(e) => setDraft((d) => ({ ...d, categoryId: e.target.value }))}
+            onValueChange={(v) => setDraft((d) => ({ ...d, categoryId: v }))}
           >
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -96,7 +96,7 @@ export function ExpenseForm({
         </div>
       </div>
 
-      {error ? <div className="rounded-[var(--radius-md)] border bg-white/60 p-2 text-sm text-[color:var(--color-danger)]">{error}</div> : null}
+      {error ? <div className="rounded-[var(--radius-sm)] border bg-white/60 p-2 text-sm text-[color:var(--color-danger)]">{error}</div> : null}
 
       <div className="flex items-center justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onCancel}>

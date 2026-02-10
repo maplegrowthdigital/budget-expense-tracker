@@ -1,0 +1,68 @@
+# Deployment Notes
+
+This app is a static frontend build. There is no backend.
+
+## Build Output
+
+When you run:
+
+```bash
+npm run build
+```
+
+Vite outputs a production bundle to:
+
+- `dist/`
+
+You can preview it locally:
+
+```bash
+npm run preview
+```
+
+## Hosting Suggestions
+
+You can host the `dist/` folder on:
+
+- Netlify
+- Vercel
+- GitHub Pages (with SPA routing setup)
+
+## SPA Routing Caveat
+
+Because this app uses `react-router-dom`, routes like `/docs` must be served by your host as:
+
+- “always return `index.html`”
+
+On Vercel/Netlify this is usually a simple configuration (rewrite).
+
+## Caveats with Browser Storage (IndexedDB)
+
+- Data is per-browser, per-device
+- Users can clear storage
+- Incognito/private mode may behave differently
+
+## Privacy Copy Checklist
+
+Before shipping, ensure the UI communicates:
+
+- data lives in the browser
+- no server storage
+- backup/export instructions
+
+Where to update copy:
+
+<CodeFile path="src/components/layout/TopBar.tsx" />
+<CodeFile path="src/app/App.tsx" />
+
+## Quick Release Checklist
+
+- `npm run lint`
+- `npm test`
+- `npm run build`
+- Manual smoke test:
+  - add/edit/delete expense
+  - recurring rules generate expected expenses
+  - export CSV works
+  - export JSON + import JSON works
+  - /docs loads on a deployed URL

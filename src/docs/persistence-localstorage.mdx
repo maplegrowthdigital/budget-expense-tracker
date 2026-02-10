@@ -1,0 +1,144 @@
+# Persistence: IndexedDB (Deep Dive)
+
+This app persists everything in **IndexedDB**. There is no backend and no server-side storage.
+
+## What is IndexedDB?
+
+IndexedDB is a browser feature for client-side storage:
+
+- async API (does not block the UI thread)
+- much higher storage limits than localStorage in most browsers
+- good for structured data and long-lived app state
+- scoped per origin (domain + protocol)
+- persists across page reloads (until cleared)
+
+In this app we store one big JSON payload under a single key (simple MVP approach).
+
+## Storage Key
+
+The key used is:
+
+- `bet:data`
+
+See:
+
+<CodeFile path="src/data/storage/storage.ts" />
+
+## Why We Moved from localStorage to IndexedDB
+
+We started with localStorage because it is easy to implement.
+
+As soon as users add real history (months/years), localStorage becomes a risk:
+
+- smaller storage limits
+- synchronous writes can cause UI jank
+
+IndexedDB is a better local-first default for a “real app” feel.
+
+## Load Flow (App Boot)
+
+On startup:
+
+1. Load JSON from IndexedDB
+2. Parse JSON
+3. Migrate to latest schema version
+4. Use as initial state
+
+Files:
+
+- `src/data/storage/serialize.ts` (parse + fallback)
+- `src/data/migrations/index.ts` (version upgrades)
+- `src/data/defaults/seed.ts` (fresh install defaults)
+- `src/data/storage/indexeddb.ts` (low-level IndexedDB helpers)
+
+## One-time Migration from localStorage (No Data Loss)
+
+If the app finds no data in IndexedDB, it checks for legacy localStorage data:
+
+- if `localStorage['bet:data']` exists, it loads it
+- migrates to latest schema
+- saves it into IndexedDB
+
+That logic lives in:
+
+<CodeFile path="src/data/storage/storage.ts">
+See <code>IndexedDbEngine.load()</code>.
+</CodeFile>
+
+## Save Flow (Debounced)
+
+We save automatically when `state.data` changes.
+
+Why debounced?
+
+- avoid hammering storage on every small update
+- improve performance
+
+See the debounced effect:
+
+<CodeFile path="src/app/providers/AppProvider.tsx" />
+
+<Callout type="info" title="Why we do not use beforeunload for IndexedDB">
+  IndexedDB is async. Browsers do not reliably wait for async work during <code>beforeunload</code>.
+  We do frequent debounced saves during usage and a best-effort flush on <code>visibilitychange</code>.
+</Callout>
+
+## Schema Versioning & Migrations
+
+We version the payload to support future changes.
+
+Current version:
+
+- `version: 2`
+
+See:
+
+<CodeFile path="src/data/migrations/index.ts" />
+
+Example migration:
+
+<CodeFile path="src/data/migrations/v1_to_v2.ts">
+When we added recurring expenses, we needed to add <code>recurringExpenses: []</code> to existing user data.
+</CodeFile>
+
+<Callout type="warning" title="Changing schema is a product decision">
+  If you change the schema, you must write a migration. Otherwise existing users may lose data or the app may crash.
+</Callout>
+
+## How to Safely Change the Schema
+
+Checklist:
+
+1. Update types in `src/data/storage/types.ts`
+2. Bump latest version in `src/data/migrations/index.ts`
+3. Add a migration file (e.g. `v2_to_v3.ts`)
+4. Update `seedData()` to match the new schema
+5. Test:
+   - existing data migrates
+   - new installs seed correctly
+6. Verify import/export still works
+
+## How to Inspect IndexedDB While Debugging
+
+Open DevTools in your browser:
+
+1. Application tab
+2. Storage → IndexedDB
+3. Find database `bet`, object store `kv`, key `bet:data`
+
+You can also still inspect the legacy localStorage key (if present), but the source of truth is IndexedDB.
+
+## How to Inspect via Console
+
+Because IndexedDB is async, console inspection is a tiny bit more work.
+
+You can use the helper functions directly:
+
+```js
+// In the app runtime console:
+// 1) expose the module in your editor if needed, or just inspect via DevTools UI
+```
+
+Or continue using the DevTools IndexedDB viewer (recommended).
+
+Next: **Tailwind CSS v4 in This Project**.

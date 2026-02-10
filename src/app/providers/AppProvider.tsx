@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
-import type { Category, Expense, MonthlyBudget } from '../../data/storage/types'
+import type { Category, Expense, MonthlyBudget, RecurringExpense } from '../../data/storage/types'
 import { seedData } from '../../data/defaults/seed'
-import { LocalStorageEngine } from '../../data/storage/storage'
+import { IndexedDbEngine } from '../../data/storage/storage'
 import { currentMonth, isValidISODate } from '../../domain/date'
 import { newId } from '../../domain/ids'
 import { DispatchCtx, StateCtx, type Action, type AppState } from './AppContext'
@@ -59,6 +59,19 @@ function reducer(state: AppState, action: Action): AppState {
     case 'EXPENSE_DELETE':
       return { ...state, data: { ...state.data, expenses: state.data.expenses.filter((e) => e.id !== action.id) } }
 
+    case 'EXPENSE_RESTORE': {
+      const exists = state.data.expenses.some((e) => e.id === action.expense.id)
+      const next = exists
+        ? state.data.expenses.map((e) => (e.id === action.expense.id ? action.expense : e))
+        : [action.expense, ...state.data.expenses]
+      return { ...state, data: { ...state.data, expenses: next } }
+    }
+
+    case 'EXPENSES_BULK_ADD': {
+      if (!action.expenses.length) return state
+      return { ...state, data: { ...state.data, expenses: [...action.expenses, ...state.data.expenses] } }
+    }
+
     case 'BUDGET_SET_MONTH': {
       const budgets = upsertBudget(state.data.budgets, action.month, { ...action.patch, month: action.month })
       return { ...state, data: { ...state.data, budgets } }
@@ -84,6 +97,25 @@ function reducer(state: AppState, action: Action): AppState {
     case 'PREFERENCES_SET':
       return { ...state, data: { ...state.data, preferences: { ...state.data.preferences, ...action.patch } } }
 
+    case 'RECURRING_ADD': {
+      const now = new Date().toISOString()
+      const r: RecurringExpense = { ...action.rule, id: newId(), createdAtISO: now, updatedAtISO: now }
+      return { ...state, data: { ...state.data, recurringExpenses: [r, ...state.data.recurringExpenses] } }
+    }
+
+    case 'RECURRING_UPDATE': {
+      const now = new Date().toISOString()
+      const next = state.data.recurringExpenses.map((r) =>
+        r.id === action.id ? { ...r, ...action.patch, updatedAtISO: now } : r,
+      )
+      return { ...state, data: { ...state.data, recurringExpenses: next } }
+    }
+
+    case 'RECURRING_DELETE': {
+      const next = state.data.recurringExpenses.filter((r) => r.id !== action.id)
+      return { ...state, data: { ...state.data, recurringExpenses: next } }
+    }
+
     case 'DATA_REPLACE':
       return { ...state, data: action.data }
 
@@ -97,15 +129,33 @@ function reducer(state: AppState, action: Action): AppState {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const engine = useMemo(() => new LocalStorageEngine(), [])
-  const initialData = useMemo(() => engine.load(), [engine])
-
+  const engine = useMemo(() => new IndexedDbEngine(), [])
   const [state, dispatch] = useReducer(reducer, {
-    data: initialData,
+    data: seedData(),
     ui: { selectedMonth: currentMonth(), filters: { categoryId: 'all', query: '' } },
   })
+  const hydratedRef = useRef(false)
 
-  // Debounced localStorage persistence.
+  // Hydrate from IndexedDB once (and migrate from localStorage if needed).
+  useEffect(() => {
+    let cancelled = false
+    engine
+      .load()
+      .then((data) => {
+        if (cancelled) return
+        hydratedRef.current = true
+        dispatch({ type: 'DATA_REPLACE', data })
+      })
+      .catch(() => {
+        // If IDB is unavailable, keep running with seeded data.
+        hydratedRef.current = true
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [engine])
+
+  // Debounced persistence (IndexedDB).
   const latestDataRef = useRef(state.data)
   useEffect(() => {
     latestDataRef.current = state.data
@@ -113,9 +163,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const saveTimer = useRef<number | null>(null)
   useEffect(() => {
+    if (!hydratedRef.current) return
     if (saveTimer.current != null) window.clearTimeout(saveTimer.current)
     saveTimer.current = window.setTimeout(() => {
-      engine.save(latestDataRef.current)
+      void engine.save(latestDataRef.current)
     }, 350)
     return () => {
       if (saveTimer.current != null) window.clearTimeout(saveTimer.current)
@@ -123,9 +174,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [state.data, engine])
 
   useEffect(() => {
-    const onBeforeUnload = () => engine.save(latestDataRef.current)
-    window.addEventListener('beforeunload', onBeforeUnload)
-    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+    // IndexedDB is async; beforeunload cannot reliably await.
+    // We keep debounced saves during normal usage; this handler is best-effort.
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') void engine.save(latestDataRef.current)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [engine])
 
   return (

@@ -1,0 +1,94 @@
+# UX Patterns & Components
+
+This app uses a small set of UI primitives to keep the experience consistent.
+
+## App Layout
+
+The app is composed from a few layout components:
+
+- `TopBar` (sticky)
+- `PageContainer` (max width + padding)
+- `BottomBar` (mobile “app-like” nav)
+
+See:
+
+<CodeFile path="src/components/layout/TopBar.tsx" />
+<CodeFile path="src/components/layout/PageContainer.tsx" />
+<CodeFile path="src/components/layout/BottomBar.tsx" />
+
+## Modals
+
+Modals are used for:
+
+- Add/edit expense
+- Data tools
+- Add/edit recurring rules
+
+Implementation:
+
+<CodeFile path="src/components/ui/Modal.tsx" />
+
+Accessibility basics included:
+
+- Escape to close
+- focus on Close button on open
+- `role="dialog"` + `aria-modal="true"`
+
+## Toasts
+
+Toasts provide lightweight feedback without blocking the user:
+
+- “Expense deleted” with Undo
+- “Exported CSV”
+- “Import failed”
+
+Implementation:
+
+<CodeFile path="src/components/ui/toast/ToastProvider.tsx" />
+
+Usage:
+
+<CodeFile path="src/app/App.tsx">
+Search for <code>toast.push</code>.
+</CodeFile>
+
+## Custom Dropdown (Select)
+
+Instead of native `<select>` tags, we use a custom dropdown:
+
+- consistent styling
+- keyboard navigation
+- works inside the design language
+
+Implementation:
+
+<CodeFile path="src/components/ui/Select.tsx" />
+
+## Mobile “App Feel”
+
+On mobile:
+
+- Expenses render as a card list (not a table)
+- A bottom nav helps you jump between sections
+- Content adds extra bottom padding so it doesn’t hide behind the nav
+
+See:
+
+<CodeFile path="src/components/expenses/ExpenseListMobile.tsx" />
+<CodeFile path="src/app/App.tsx" />
+
+## Accessibility Basics Checklist
+
+When adding a new component:
+
+- Label inputs (`<label htmlFor=...>`)
+- Ensure buttons have readable text or `aria-label`
+- Make interactive elements keyboard reachable
+- Avoid color-only meaning (use text/icons too)
+
+<Callout type="tip">
+  A good minimum: if you hide button text and use icons, add <code>aria-label</code> and keep a <code>sr-only</code> text node.
+</Callout>
+
+Next: **How to Extend (Cookbook)**.
+

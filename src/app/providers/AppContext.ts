@@ -1,5 +1,5 @@
 import { createContext, useContext, type Dispatch } from 'react'
-import type { AppData, Expense, MonthlyBudget } from '../../data/storage/types'
+import type { AppData, Expense, MonthlyBudget, RecurringExpense } from '../../data/storage/types'
 
 export type Filters = {
   categoryId: string | 'all'
@@ -20,11 +20,16 @@ export type Action =
   | { type: 'EXPENSE_ADD'; expense: Omit<Expense, 'id' | 'createdAtISO' | 'updatedAtISO'> }
   | { type: 'EXPENSE_UPDATE'; id: string; patch: Partial<Omit<Expense, 'id' | 'createdAtISO'>> }
   | { type: 'EXPENSE_DELETE'; id: string }
+  | { type: 'EXPENSE_RESTORE'; expense: Expense }
+  | { type: 'EXPENSES_BULK_ADD'; expenses: Expense[] }
   | {
       type: 'BUDGET_SET_MONTH'
       month: string
       patch: Partial<Omit<MonthlyBudget, 'categoryLimits'>> & { categoryLimits?: Record<string, number | null> }
     }
+  | { type: 'RECURRING_ADD'; rule: Omit<RecurringExpense, 'id' | 'createdAtISO' | 'updatedAtISO'> }
+  | { type: 'RECURRING_UPDATE'; id: string; patch: Partial<Omit<RecurringExpense, 'id' | 'createdAtISO'>> }
+  | { type: 'RECURRING_DELETE'; id: string }
   | { type: 'CATEGORY_ADD'; name: string; color?: string }
   | { type: 'CATEGORY_RENAME'; id: string; name: string }
   | { type: 'CATEGORY_DELETE'; id: string }

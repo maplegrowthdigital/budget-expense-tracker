@@ -1,0 +1,165 @@
+# How to Extend (Cookbook)
+
+This is the “do this, then this” section. Each recipe includes:
+
+- files to edit
+- what to change
+- how to test
+
+<Callout type="tip" title="General extension rule">
+  If you are adding business rules, prefer putting them in <code>src/domain/</code> and calling them from UI.
+</Callout>
+
+## Recipe: Add a New Category Field
+
+Example goal: add `icon?: string` to categories.
+
+### Files to edit
+
+- `src/data/storage/types.ts`
+- `src/data/migrations/*` (bump schema version + migrate)
+- (optional) category management UI (not built yet)
+
+### Steps
+
+1. Add the field to `Category`.
+2. Bump schema version (e.g. v2 → v3).
+3. Add a migration that sets `icon` to a default for existing categories.
+4. Update `DEFAULT_CATEGORIES` to include icons for seeded categories.
+
+### How to test
+
+- Run `npm run build` and verify no TS errors.
+- Load the app with existing legacy localStorage data: it should migrate into IndexedDB without crashing.
+- Export JSON backup and confirm the new field exists.
+
+## Recipe: Add Recurring Expenses
+
+This app already has recurring expenses, so use it as the example.
+
+### Where to look
+
+- Data model: `src/data/storage/types.ts` (`RecurringExpense`)
+- Recurrence rules: `src/domain/recurrence.ts`
+- UI: `src/components/recurring/*`
+- Wiring: `src/app/App.tsx`
+
+### How it works (in this codebase)
+
+1. User creates a recurring rule.
+2. When viewing a month, we generate occurrences for that month.
+3. We add missing expenses (deduped by `recurringId + dateISO`).
+
+## Recipe: Add a New Summary Card
+
+Example goal: add “Highest single expense (month)”.
+
+### Files to edit
+
+- `src/domain/selectors.ts` (add a selector)
+- `src/app/App.tsx` (render a new card)
+
+### Steps
+
+1. Add selector:
+
+```ts
+export function getMaxExpenseForMonth(data: AppData, month: string): Expense | null {
+  const xs = getExpensesForMonth(data, month)
+  if (!xs.length) return null
+  return xs.reduce((best, e) => (e.amountCents > best.amountCents ? e : best), xs[0])
+}
+```
+
+2. Use it in `App.tsx` with `useMemo`.
+3. Render a new card next to the existing cards.
+
+### How to test
+
+- Add a couple of expenses with different amounts.
+- Switch months and confirm it updates.
+
+## Recipe: Add a New Chart
+
+Example goal: “Cumulative spend in the month”.
+
+### Files to edit
+
+- `src/domain/selectors.ts` (compute series)
+- `src/components/charts/` (new chart component)
+- `src/app/App.tsx` (render chart)
+
+### Steps
+
+1. Create a selector that returns `{ dateISO, valueCents }[]` cumulative.
+2. Create a chart component using `react-chartjs-2` similar to `SpendOverTimeChart`.
+3. Pass selector output to the new chart.
+
+### How to test
+
+- Add expenses on different days.
+- Verify the line only goes up.
+
+## Recipe: Add a New Page/Route
+
+Example goal: create `/settings`.
+
+### Files to edit
+
+- `src/app/Root.tsx`
+- `src/app/` (new page component)
+
+### Steps
+
+1. Create a new component (e.g. `src/app/SettingsPage.tsx`).
+2. Add a `<Route path="/settings" element={<SettingsPage />} />` to `Root.tsx`.
+3. Add a navigation link (TopBar or bottom bar).
+
+### How to test
+
+- Navigate to `/settings` and confirm it renders.
+- Refresh the page and confirm routing still works.
+
+## Recipe: Add Settings (Currency, Week Start)
+
+Currency is already implemented. Week start is stored but not surfaced yet.
+
+### Files to edit
+
+- `src/data/storage/types.ts` (preferences)
+- `src/components/layout/TopBar.tsx` (currency UI)
+- `src/app/providers/AppProvider.tsx` (preferences action)
+
+### Steps for week start
+
+1. Add a dropdown for week start in the UI (maybe in Data tools modal or a Settings page).
+2. Dispatch `PREFERENCES_SET` with `{ startOfWeek }`.
+3. Update any date-based UI that should change behavior (future enhancement).
+
+## Recipe: Add an Export Type (PDF Later)
+
+PDF export is a Phase 2 feature. For MVP, plan the interface:
+
+### Suggested approach
+
+1. Add a new “Export PDF” button in Data tools UI.
+2. Implement a pure function that prepares a printable data structure (domain).
+3. Use a PDF library later (or print-to-PDF via browser).
+
+### How to test
+
+- For now: log the “print model” to console and ensure correctness.
+
+## What to Run Before You Ship
+
+- `npm run lint`
+- `npm test`
+- `npm run build`
+- Manual smoke test:
+  - add expense
+  - delete + undo
+  - export CSV
+  - export JSON + import JSON
+  - recurring rule generation
+
+Next: **Testing & Debugging**.

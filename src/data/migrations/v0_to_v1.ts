@@ -1,9 +1,15 @@
 import type { AppDataV1 } from '../storage/types'
-import { seedData } from '../defaults/seed'
+import { DEFAULT_CATEGORIES } from '../defaults/categories'
 
 // Best-effort migration for any older/unversioned payloads into v1.
 export function v0ToV1(input: unknown): AppDataV1 {
-  const seeded = seedData()
+  const seeded: AppDataV1 = {
+    version: 1,
+    categories: DEFAULT_CATEGORIES,
+    expenses: [],
+    budgets: [],
+    preferences: { currency: 'CAD', startOfWeek: 'sun' },
+  }
   if (!input || typeof input !== 'object') return seeded
 
   const obj = input as Record<string, unknown>

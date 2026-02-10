@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { expensesToCsv, rowsToCsv } from './csv'
-import type { AppDataV1, Expense } from '../data/storage/types'
+import type { AppDataV2, Expense } from '../data/storage/types'
 
 describe('csv', () => {
   it('escapes values with quotes and commas', () => {
@@ -13,11 +13,12 @@ describe('csv', () => {
   })
 
   it('exports expenses with expected headers', () => {
-    const data: AppDataV1 = {
-      version: 1,
+    const data: AppDataV2 = {
+      version: 2,
       categories: [{ id: 'c1', name: 'Food' }],
       expenses: [],
       budgets: [],
+      recurringExpenses: [],
       preferences: { currency: 'USD', startOfWeek: 'sun' },
     }
 
@@ -38,4 +39,3 @@ describe('csv', () => {
     expect(csv).toContain('2026-02-09,Food,12.34,Lunch')
   })
 })
-

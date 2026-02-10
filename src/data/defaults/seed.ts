@@ -1,16 +1,16 @@
 import { DEFAULT_CATEGORIES } from './categories'
-import type { AppDataV1 } from '../storage/types'
+import type { AppDataV2 } from '../storage/types'
 
-export function seedData(): AppDataV1 {
+export function seedData(): AppDataV2 {
   return {
-    version: 1,
+    version: 2,
     categories: DEFAULT_CATEGORIES,
     expenses: [],
     budgets: [],
+    recurringExpenses: [],
     preferences: {
-      currency: 'USD',
+      currency: 'CAD',
       startOfWeek: 'sun',
     },
   }
 }
-

@@ -1,0 +1,103 @@
+# Getting Started (Run Locally)
+
+## Prerequisites
+
+- Node.js + npm
+- A code editor (VS Code recommended)
+
+## Install, Run, Build
+
+From the project root:
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the local URL shown in the terminal (usually `http://localhost:5173`).
+
+To build a production bundle:
+
+```bash
+npm run build
+```
+
+To run lint + tests:
+
+```bash
+npm run lint
+npm test
+```
+
+<Callout type="tip">
+  If you want to test the docs specifically, just visit <code>/docs</code> while the dev server is running.
+</Callout>
+
+## Folder Structure Overview
+
+<Diagram title="Folder structure (what each folder is for)">
+{String.raw`
+src/
+  app/                 # routes + app composition
+  components/          # UI components (forms, tables, modals, charts)
+  data/                # persistence, migrations, defaults
+  domain/              # business rules + pure logic (money/date/selectors)
+  docs/                # in-app documentation (MDX)
+  styles/              # Tailwind v4 tokens + base styles
+`}
+</Diagram>
+
+## Where To Start Reading Code
+
+Read these in order:
+
+1. **Entry point**
+
+<CodeFile path="src/main.tsx" />
+
+This file mounts the React app and wraps it in providers (Toast + AppProvider) and the router (Root).
+
+2. **Routing**
+
+<CodeFile path="src/app/Root.tsx" />
+
+This file defines:
+
+- `/` = the actual budget app
+- `/docs` = documentation layout + pages
+
+3. **Main product UI**
+
+<CodeFile path="src/app/App.tsx" />
+
+This is the best place to see “how the app works”.
+
+4. **State and persistence**
+
+<CodeFile path="src/app/providers/AppProvider.tsx" />
+
+This owns:
+
+- `useReducer` state
+- loading from IndexedDB (with one-time migration from legacy localStorage if present)
+- debounced saving to IndexedDB
+
+5. **Domain helpers**
+
+<CodeFile path="src/domain/money.ts" />
+<CodeFile path="src/domain/date.ts" />
+<CodeFile path="src/domain/selectors.ts" />
+
+These are pure functions: they don’t touch React directly. This is intentional.
+
+## How To Read This Codebase Efficiently
+
+When you see a UI action like “Delete expense”:
+
+1. Find the button click handler in a component
+2. Follow it to a `dispatch({ type: ... })`
+3. Find the action in the reducer (`AppProvider`)
+4. See what data changes
+5. See how derived totals/charts update from selectors
+
+Next: **Product Requirements (MVP)**.

@@ -1,0 +1,96 @@
+# Welcome / Overview
+
+<Callout type="info" title="What you are looking at">
+  This documentation lives inside the app itself at <code>/docs</code>. There is no separate docs site.
+</Callout>
+
+## What This App Does
+
+This is a **local-first Budget & Expense Tracker**. It lets you:
+
+- Add expenses (amount, category, date, note)
+- Set monthly budgets
+- View summaries and charts
+- Export CSV and export/import a JSON backup
+
+Everything is stored in your browser using **IndexedDB** (client-side storage). There are **no accounts** and **no backend** in the MVP.
+
+## Why “Local-first” (And Why It Builds Trust)
+
+Local-first means:
+
+- Your data stays on your device.
+- The app works without logging in.
+- You can back up and restore whenever you want.
+
+This is a trust-building product choice. In the UI, we reinforce that promise with copy like:
+
+- “No account. No server. Data is stored in your browser.”
+
+<Callout type="warning" title="Important limitation">
+  Browser storage is per-browser, per-device. If you clear site data or switch devices, your data is gone unless you exported a backup.
+</Callout>
+
+## What You Will Learn Here
+
+This guide is intentionally written like:
+
+> “React + Product Engineering 101 through a real app”
+
+You will learn:
+
+- How the UI connects to data and state
+- How React works (components, props, state, effects)
+- How reducers and context help structure a growing app
+- How to keep business logic out of UI components
+- How persistence, migrations, and exports work
+
+## How This Guide Is Organized
+
+Use the left sidebar. Recommended order:
+
+1. Getting Started
+2. Product Requirements
+3. Architecture Overview
+4. React Fundamentals
+5. State Management
+6. Domain + Persistence
+7. Tailwind + Charts + Data Tools
+8. Cookbook (how to extend)
+
+## Quick Map: Where To Find Things In The Code
+
+<Diagram title="Bird's-eye folder map">
+{String.raw`
+src/
+  app/               # App "screens" + routing (Root)
+  components/        # UI and feature components
+  data/              # persistence, storage engine, migrations, defaults
+  domain/            # money/date/csv logic, selectors, recurrence
+  docs/              # these docs (MDX + registry + layout)
+  styles/            # Tailwind v4 CSS-first theme
+`}
+</Diagram>
+
+<CodeFile path="src/app/App.tsx">
+This is the main “product UI” page (dashboard-like). It wires together:
+
+- Top bar (month + currency)
+- Summary cards
+- Charts
+- Expenses list/table
+- Data tools modal
+- Recurring rules UI
+</CodeFile>
+
+## A Note About “Beginner-friendly”
+
+If a term is unfamiliar, stop and search the docs:
+
+- **component**: a reusable UI function
+- **props**: inputs to a component
+- **state**: data that changes over time
+- **reducer**: a pure function that updates state from actions
+- **effect** (`useEffect`): sync React with the outside world (like IndexedDB)
+
+Next: **Getting Started (Run Locally)**.

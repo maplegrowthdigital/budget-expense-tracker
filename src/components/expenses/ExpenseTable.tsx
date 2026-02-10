@@ -1,6 +1,7 @@
 import type { Category, Expense } from '../../data/storage/types'
 import { formatMoney } from '../../domain/money'
 import { Button } from '../ui/Button'
+import { IconPencil, IconTrash } from '../ui/icons'
 
 export function ExpenseTable({
   expenses,
@@ -42,17 +43,21 @@ export function ExpenseTable({
               <td className="border-b px-2 py-2 text-right align-top font-semibold">{formatMoney(e.amountCents, currency)}</td>
               <td className="border-b px-2 py-2 text-right align-top">
                 <div className="flex justify-end gap-2">
-                  <Button size="sm" variant="ghost" onClick={() => onEdit(e.id)}>
-                    Edit
+                  <Button size="sm" variant="ghost" onClick={() => onEdit(e.id)} aria-label="Edit expense" title="Edit">
+                    <IconPencil />
+                    <span className="sr-only">Edit</span>
                   </Button>
                   <Button
                     size="sm"
                     variant="danger"
                     onClick={() => {
-                      if (window.confirm('Delete this expense?')) onDelete(e.id)
+                      onDelete(e.id)
                     }}
+                    aria-label="Delete expense"
+                    title="Delete"
                   >
-                    Delete
+                    <IconTrash />
+                    <span className="sr-only">Delete</span>
                   </Button>
                 </div>
               </td>

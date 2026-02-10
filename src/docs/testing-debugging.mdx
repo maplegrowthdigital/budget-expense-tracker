@@ -1,0 +1,85 @@
+# Testing & Debugging
+
+This project uses:
+
+- ESLint for code quality (`npm run lint`)
+- Vitest for unit tests (`npm test`)
+
+## Debugging React State Issues
+
+When something looks wrong in the UI, follow this checklist:
+
+1. Identify the user action (click, submit, change month).
+2. Find the event handler in a component.
+3. Find the dispatched action.
+4. Inspect the reducer case.
+5. Confirm selectors compute what you expect.
+
+<Diagram title="Debug path">
+{String.raw`
+UI event → dispatch(action) → reducer(state, action) → new state → selectors → UI
+`}
+</Diagram>
+
+## How to Log Actions Safely
+
+If you need to log, do it temporarily:
+
+- log action type and small metadata
+- avoid logging the full data payload repeatedly (it can be huge)
+
+Good example:
+
+```ts
+console.log('ACTION', action.type)
+```
+
+Avoid:
+
+```ts
+console.log(state) // can be massive and noisy
+```
+
+## How to Verify Stored Data (IndexedDB)
+
+In DevTools console:
+
+The easiest way is DevTools:
+
+1. Application tab
+2. Storage → IndexedDB
+3. `bet` → `kv` → key `bet:data`
+
+If the UI looks wrong:
+
+- confirm the data is what you expect
+- confirm migrations ran (check `version`)
+
+## Unit Tests (Money / Date / CSV / Recurrence)
+
+Tests live alongside domain code:
+
+- `src/domain/money.test.ts`
+- `src/domain/date.test.ts`
+- `src/domain/csv.test.ts`
+- `src/domain/recurrence.test.ts`
+
+Why test domain logic?
+
+- it changes less often than UI
+- it is easy to test (pure functions)
+- it prevents subtle regressions
+
+## Debugging Charts
+
+Charts are visual. Debug with data first:
+
+1. Log selector output for the selected month.
+2. Confirm values and labels.
+3. Only then inspect Chart.js options.
+
+<Callout type="tip">
+  If a chart looks wrong, 90% of the time the data feeding it is wrong.
+</Callout>
+
+Next: **Deployment Notes**.

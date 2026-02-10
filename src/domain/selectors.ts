@@ -1,16 +1,16 @@
-import type { AppDataV1, Expense, MonthlyBudget } from '../data/storage/types'
+import type { AppData, Expense, MonthlyBudget, RecurringExpense } from '../data/storage/types'
 import { listDaysForMonth, monthFromDateISO } from './date'
 
-export function getExpensesForMonth(data: AppDataV1, month: string): Expense[] {
+export function getExpensesForMonth(data: AppData, month: string): Expense[] {
   return data.expenses.filter((e) => monthFromDateISO(e.dateISO) === month)
 }
 
-export function getTotalSpentForMonth(data: AppDataV1, month: string): number {
+export function getTotalSpentForMonth(data: AppData, month: string): number {
   return getExpensesForMonth(data, month).reduce((sum, e) => sum + e.amountCents, 0)
 }
 
 export function getSpendByCategoryForMonth(
-  data: AppDataV1,
+  data: AppData,
   month: string,
 ): { categoryId: string; label: string; valueCents: number; color?: string }[] {
   const catById = new Map(data.categories.map((c) => [c.id, c]))
@@ -34,7 +34,7 @@ export function getSpendByCategoryForMonth(
 }
 
 export function getDailySpendSeriesForMonth(
-  data: AppDataV1,
+  data: AppData,
   month: string,
 ): { dateISO: string; valueCents: number }[] {
   const totals = new Map<string, number>()
@@ -47,13 +47,16 @@ export function getDailySpendSeriesForMonth(
   }))
 }
 
-export function getMonthlyBudget(data: AppDataV1, month: string): MonthlyBudget | undefined {
+export function getMonthlyBudget(data: AppData, month: string): MonthlyBudget | undefined {
   return data.budgets.find((b) => b.month === month)
 }
 
-export function getRemainingBudgetForMonth(data: AppDataV1, month: string): number | null {
+export function getRemainingBudgetForMonth(data: AppData, month: string): number | null {
   const b = getMonthlyBudget(data, month)
   if (!b || b.overallLimitCents == null) return null
   return b.overallLimitCents - getTotalSpentForMonth(data, month)
 }
 
+export function getRecurringExpenses(data: AppData): RecurringExpense[] {
+  return data.recurringExpenses
+}

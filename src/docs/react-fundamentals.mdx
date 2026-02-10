@@ -1,0 +1,163 @@
+import { CounterExample } from './examples/CounterExample'
+
+# React Fundamentals (Using This App)
+
+This section teaches React using *this* codebase as the example.
+
+## What Is React (In One Sentence)?
+
+React is a library for building UIs by writing **components** that render from **state** and **props**.
+
+## Components
+
+A React component is usually a function that returns JSX:
+
+```tsx
+function Hello({ name }: { name: string }) {
+  return <div>Hello {name}</div>
+}
+```
+
+In this app, components live mainly in:
+
+- `src/components/` (feature + UI components)
+- `src/app/` (composition + routing)
+
+## Props (Inputs to Components)
+
+Props are inputs you pass into a component.
+
+Example: the top bar receives month and handlers:
+
+<CodeFile path="src/components/layout/TopBar.tsx">
+Look for props like:
+
+- <code>month</code>
+- <code>currency</code>
+- <code>onMonthChange</code>
+</CodeFile>
+
+## State (Data That Changes Over Time)
+
+State is data that changes while the app is running.
+
+You will see two kinds of state in this project:
+
+1. **App state (global)**: stored in `AppProvider` and accessed via context.
+2. **Local UI state**: `useState` inside a component (e.g., modal open/close).
+
+Example of local UI state:
+
+<CodeFile path="src/app/App.tsx">
+Search for <code>useState</code> and notice:
+
+- <code>expenseModalOpen</code>
+- <code>dataToolsOpen</code>
+</CodeFile>
+
+## Rendering (React Re-runs Your Components)
+
+When state changes, React re-runs components and updates the DOM efficiently.
+
+Key idea:
+
+- You do **not** manually change the DOM.
+- You change state, and React re-renders.
+
+## Events (onClick, onChange)
+
+Events are functions that run when the user interacts.
+
+Example:
+
+- Clicking “Add expense” opens a modal.
+- Submitting the expense form dispatches an action.
+
+<Callout type="tip">
+  When you’re debugging, start from the event handler and follow the data flow.
+</Callout>
+
+## Controlled Inputs (ExpenseForm)
+
+Controlled input means:
+
+- The input value is stored in React state
+- The input’s <code>value</code> is set from state
+- On change, we update state
+
+Why do this?
+
+- Validation is easier
+- You always know the current value
+
+See it in:
+
+<CodeFile path="src/components/expenses/ExpenseForm.tsx">
+Look for:
+
+- <code>value=...</code>
+- <code>onChange=...</code>
+- validation in <code>submit()</code>
+</CodeFile>
+
+## Lists and Keys (Expenses)
+
+React needs a stable key for list items so it can update efficiently.
+
+See:
+
+<CodeFile path="src/components/expenses/ExpenseTable.tsx">
+Each row uses `key={e.id}`.
+</CodeFile>
+
+## useEffect (Sync with the Outside World)
+
+Effects run after render to sync React with external systems.
+
+In this project, the most important effect is:
+
+- **saving to browser storage (IndexedDB)** (debounced)
+
+<CodeFile path="src/app/providers/AppProvider.tsx">
+Find the debounced save effect.
+</CodeFile>
+
+Why useEffect here?
+
+- IndexedDB is “outside React”
+- we want persistence whenever state changes
+- we do not want to save on every keystroke (debounce)
+
+## useMemo (Cache Derived Computations)
+
+useMemo is used to avoid recalculating expensive values unnecessarily.
+
+In this app, we use it for:
+
+- chart datasets
+- derived lists filtered by month/category/query
+
+See:
+
+<CodeFile path="src/app/App.tsx">
+Look for <code>useMemo</code> around chart inputs and filtered expenses.
+</CodeFile>
+
+## Interactive Example (Inside MDX)
+
+MDX can embed real React components:
+
+<CounterExample />
+
+## Mental Model Summary
+
+<Diagram title="React mental model">
+{String.raw`
+state/props change → component re-renders → UI updates
+
+useEffect: sync React → outside world (storage, subscriptions)
+useMemo: cache expensive calculations
+`}
+</Diagram>
+
+Next: **State Management in This App**.

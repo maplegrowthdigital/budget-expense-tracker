@@ -1,0 +1,103 @@
+# State Management in This App
+
+This app uses **useReducer + Context** for global state.
+
+Why?
+
+- It is simpler than a full state library for an MVP
+- It scales better than passing props everywhere
+- It makes “what changed” explicit via actions
+
+## Where State Lives
+
+The global app state lives in the `AppProvider`.
+
+<CodeFile path="src/app/providers/AppProvider.tsx" />
+
+The provider exposes:
+
+- `useAppState()` to read state
+- `useAppDispatch()` to dispatch actions
+
+Those hooks are defined in:
+
+<CodeFile path="src/app/providers/AppContext.ts" />
+
+## The Reducer Pattern (Actions → New State)
+
+An **action** is an object like:
+
+```ts
+{ type: "EXPENSE_DELETE", id: "..." }
+```
+
+The reducer:
+
+- receives the current state + action
+- returns a **new** state object
+
+<Callout type="warning" title="Reducer rule: no mutation">
+  In a reducer, do not mutate arrays/objects in-place. Always create new arrays/objects.
+</Callout>
+
+## Action Types in This App
+
+You can see the full action union in:
+
+<CodeFile path="src/app/providers/AppContext.ts" />
+
+Common actions:
+
+- `EXPENSE_ADD`, `EXPENSE_UPDATE`, `EXPENSE_DELETE`, `EXPENSE_RESTORE`
+- `BUDGET_SET_MONTH`
+- `PREFERENCES_SET` (currency)
+- `RECURRING_ADD`, `RECURRING_UPDATE`, `RECURRING_DELETE`
+
+## Dispatching Actions (From UI)
+
+In the UI, we dispatch actions in event handlers.
+
+Example: delete expense:
+
+<CodeFile path="src/app/App.tsx">
+Search for `dispatch({ type: 'EXPENSE_DELETE', ... })` and notice:
+
+- we also push a toast with Undo
+- Undo dispatches <code>EXPENSE_RESTORE</code>
+</CodeFile>
+
+## How Persistence Works with State
+
+State changes trigger a debounced save:
+
+<Diagram title="Save flow (debounced)">
+{String.raw`
+dispatch → reducer → state updates
+  ↓
+useEffect detects state.data changed
+  ↓
+setTimeout(350ms)
+  ↓
+LocalStorageEngine.save(data)
+`}
+</Diagram>
+
+See:
+
+<CodeFile path="src/app/providers/AppProvider.tsx" />
+
+## How to Add a New Action Safely
+
+If you want to add a new feature, follow this checklist:
+
+1. Define the action type in `AppContext.ts`
+2. Implement the action case in the reducer in `AppProvider.tsx`
+3. Dispatch the action from UI in `App.tsx` or a feature component
+4. Add/adjust selectors if you need derived data
+5. Add a unit test if you changed domain logic
+
+<Callout type="tip" title="Best practice">
+  If an action changes data shape, also update schema version + migrations. See the IndexedDB persistence doc section.
+</Callout>
+
+Next: **Data Model & Domain Logic**.

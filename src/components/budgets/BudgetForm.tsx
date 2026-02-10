@@ -49,7 +49,7 @@ export function BudgetForm({
         />
       </div>
 
-      <details className="rounded-[var(--radius-md)] border bg-white/40 p-3">
+      <details className="rounded-[var(--radius-sm)] border bg-white/40 p-3">
         <summary className="cursor-pointer select-none text-sm font-bold">Per-category limits (optional)</summary>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {categories.map((c) => (

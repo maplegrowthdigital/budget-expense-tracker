@@ -1,0 +1,116 @@
+# Architecture Overview (Bird’s Eye)
+
+This app is deliberately structured to separate:
+
+- **UI** (React components)
+- **Domain logic** (money/date/selectors/recurrence as pure functions)
+- **Data/persistence** (IndexedDB engine, migrations, serialization)
+
+Why? Because UI changes a lot, but business rules should stay stable.
+
+## The Main Data Flow
+
+Here is the core loop of the app:
+
+<Diagram title="Data flow: from click to persisted state">
+{String.raw`
+User clicks button / submits form
+  ↓
+Component calls dispatch({ type, payload })
+  ↓
+Reducer produces NEW state (immutably)
+  ↓
+React re-renders UI from state
+  ↓
+Debounced effect persists to IndexedDB
+`}
+</Diagram>
+
+Where this is implemented:
+
+- Reducer + effects: `src/app/providers/AppProvider.tsx`
+- UI dispatch calls: `src/app/App.tsx`
+- Storage engine: `src/data/storage/storage.ts`
+- Serialization + migration: `src/data/storage/serialize.ts`, `src/data/migrations/*`
+
+## Separation of Concerns (UI vs Domain vs Data)
+
+### UI Layer (React components)
+
+UI components should:
+
+- Render based on data
+- Handle user input
+- Dispatch actions
+
+UI components should avoid:
+
+- parsing money in multiple places
+- computing totals in multiple places
+- writing to IndexedDB directly
+
+Example UI modules:
+
+<CodeFile path="src/components/expenses/ExpenseForm.tsx" />
+<CodeFile path="src/components/expenses/ExpenseTable.tsx" />
+<CodeFile path="src/components/charts/SpendByCategoryChart.tsx" />
+
+### Domain Layer (Pure Functions)
+
+Domain helpers are pure functions that:
+
+- accept inputs
+- return outputs
+- do not touch React or browser storage
+
+Examples:
+
+<CodeFile path="src/domain/money.ts" />
+<CodeFile path="src/domain/date.ts" />
+<CodeFile path="src/domain/selectors.ts" />
+<CodeFile path="src/domain/recurrence.ts" />
+
+### Data Layer (Persistence + Versioning)
+
+The data layer owns:
+
+- loading/saving to IndexedDB
+- schema versioning (`version: 2`)
+- migrations (v0->v1->v2)
+
+Files:
+
+<CodeFile path="src/data/storage/types.ts" />
+<CodeFile path="src/data/storage/serialize.ts" />
+<CodeFile path="src/data/migrations/index.ts" />
+
+## Why We Avoid “Business Logic in Components”
+
+If every component calculates totals differently, you get:
+
+- inconsistent numbers
+- harder testing
+- bugs that only show up in some screens
+
+Instead, we centralize derived data in selectors:
+
+<CodeFile path="src/domain/selectors.ts">
+Selectors answer questions like:
+
+- “What’s the total spent for this month?”
+- “How much did we spend per category?”
+- “What is the daily spend series for the line chart?”
+</CodeFile>
+
+## Routing: App vs Docs
+
+This project serves both the product and the docs using the same build.
+
+<CodeFile path="src/app/Root.tsx">
+Routes:
+
+- `/` renders the product UI
+- `/docs` renders the documentation layout + MDX pages
+</CodeFile>
+
+Next: **React Fundamentals (Using This App)**.
